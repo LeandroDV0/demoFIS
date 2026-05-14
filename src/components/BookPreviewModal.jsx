@@ -1,6 +1,6 @@
 import Modal from "./Modal.jsx";
 
-export default function BookPreviewModal({ book, onClose }) {
+export default function BookPreviewModal({ book, onClose, onDelete }) {
   return (
     <Modal onClose={onClose} className="preview-modal">
       <div className="modal-header">
@@ -22,6 +22,10 @@ export default function BookPreviewModal({ book, onClose }) {
           <p className="preview-author">{book.autor}</p>
           <div className="preview-details">
             <div className="detail-row">
+              <strong>Categoría:</strong>
+              <span>{book.categoria || "N/A"}</span>
+            </div>
+            <div className="detail-row">
               <strong>Estado:</strong>
               <span className={`status-badge ${book.estado}`}>
                 {book.estado === "leido" ? "Leído" : "Pendiente"}
@@ -32,6 +36,17 @@ export default function BookPreviewModal({ book, onClose }) {
               <span>{book.puntaje}/5</span>
             </div>
           </div>
+          {onDelete && (
+            <button
+              className="delete-btn"
+              onClick={() => {
+                onDelete(book.id);
+                onClose();
+              }}
+            >
+              🗑️ Eliminar libro
+            </button>
+          )}
         </div>
       </div>
     </Modal>

@@ -5,8 +5,18 @@ import BookList from "./components/BookList.jsx";
 import BookForm from "./components/BookForm.jsx";
 import BookPreviewModal from "./components/BookPreviewModal.jsx";
 import Pagination from "./components/Pagination.jsx";
+import CategoryView from "./components/CategoryView.jsx";
 
 const BOOKS_KEY = "miColeccionLibros";
+const CATEGORIES = [
+  "Ficción",
+  "No Ficción",
+  "Ciencia",
+  "Fantasía",
+  "Romance",
+  "Suspenso",
+  "Otros",
+];
 
 function getStoredBooks() {
   const stored = localStorage.getItem(BOOKS_KEY);
@@ -22,6 +32,7 @@ function App() {
   const [libros, setLibros] = useState(getStoredBooks);
   const [titulo, setTitulo] = useState("");
   const [autor, setAutor] = useState("");
+  const [categoria, setCategoria] = useState("Ficción");
   const [estado, setEstado] = useState("pendiente");
   const [puntaje, setPuntaje] = useState(3);
   const [imagen, setImagen] = useState(null);
@@ -31,6 +42,7 @@ function App() {
   const [searchTerm, setSearchTerm] = useState("");
   const [previewBook, setPreviewBook] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [view, setView] = useState("general");
 
   const itemsPerPage = 4;
 
@@ -110,6 +122,7 @@ function App() {
       id: Date.now(),
       titulo: titulo.trim(),
       autor: autor.trim(),
+      categoria,
       estado,
       puntaje,
       imagen,
@@ -120,58 +133,91 @@ function App() {
     setIsModalOpen(false);
   };
 
+  const handleDeleteBook = (id) => {
+    setLibros((prev) => prev.filter((book) => book.id !== id));
+    setPreviewBook(null);
+  };
+
+  const handleDeleteCategory = (categoryName) => {
+    setLibros((prev) => prev.filter((book) => book.categoria !== categoryName));
+  };
+
+  const booksByCategory = useMemo(() => {
+    const grouped = {};
+    CATEGORIES.forEach((cat) => {
+      grouped[cat] = libros.filter((book) => book.categoria === cat);
+    });
+    return grouped;
+  }, [libros]);
+
   return (
     <div className="app-container">
       <Header
         bookCount={libros.length}
         onOpenModal={() => setIsModalOpen(true)}
+        view={view}
+        onViewChange={setView}
       />
 
-      <div className="toolbar">
-        <div className="shortcut-cards">
-          <div className="small-card">
-            <strong>{readBooks}</strong>
-            <p>Leídos</p>
+      {view === "general" ? (
+        <>
+          <div className="toolbar">
+            <div className="shortcut-cards">
+              <div className="small-card">
+                <strong>{readBooks}</strong>
+                <p>Leídos</p>
+              </div>
+              <div className="small-card">
+                <strong>{pendingBooks}</strong>
+                <p>Pendientes</p>
+              </div>
+            </div>
           </div>
-          <div className="small-card">
-            <strong>{pendingBooks}</strong>
-            <p>Pendientes</p>
-          </div>
-        </div>
-      </div>
 
-      <Filters
-        searchTerm={searchTerm}
-        filterStatus={filterStatus}
-        sortBy={sortBy}
-        onSearchChange={(event) => setSearchTerm(event.target.value)}
-        onStatusChange={(event) => setFilterStatus(event.target.value)}
-        onSortChange={(event) => setSortBy(event.target.value)}
-      />
+          <Filters
+            searchTerm={searchTerm}
+            filterStatus={filterStatus}
+            sortBy={sortBy}
+            onSearchChange={(event) => setSearchTerm(event.target.value)}
+            onStatusChange={(event) => setFilterStatus(event.target.value)}
+            onSortChange={(event) => setSortBy(event.target.value)}
+          />
 
-      <BookList books={currentBooks} onPreview={setPreviewBook} />
+          <BookList books={currentBooks} onPreview={setPreviewBook} />
 
-      <Pagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        onPageChange={(page) =>
-          setCurrentPage(Math.max(1, Math.min(totalPages, page)))
-        }
-      />
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={(page) =>
+              setCurrentPage(Math.max(1, Math.min(totalPages, page)))
+            }
+          />
+        </>
+      ) : (
+        <CategoryView
+          categories={CATEGORIES}
+          booksByCategory={booksByCategory}
+          onPreview={setPreviewBook}
+          onDeleteCategory={handleDeleteCategory}
+        />
+      )}
 
       {isModalOpen && (
         <BookForm
           titulo={titulo}
           autor={autor}
+          categoria={categoria}
           estado={estado}
           puntaje={puntaje}
           onTituloChange={(event) => setTitulo(event.target.value)}
           onAutorChange={(event) => setAutor(event.target.value)}
+          onCategoriaChange={(event) => setCategoria(event.target.value)}
           onEstadoChange={(event) => setEstado(event.target.value)}
           onPuntajeChange={(event) => setPuntaje(Number(event.target.value))}
           onImageChange={handleImageChange}
           onSubmit={handleSubmit}
           onClose={() => setIsModalOpen(false)}
+          categories={CATEGORIES}
         />
       )}
 
@@ -179,6 +225,7 @@ function App() {
         <BookPreviewModal
           book={previewBook}
           onClose={() => setPreviewBook(null)}
+          onDelete={handleDeleteBook}
         />
       )}
     </div>

@@ -3,15 +3,18 @@ import Modal from "./Modal.jsx";
 export default function BookForm({
   titulo,
   autor,
+  categoria,
   estado,
   puntaje,
   onTituloChange,
   onAutorChange,
+  onCategoriaChange,
   onEstadoChange,
   onPuntajeChange,
   onImageChange,
   onSubmit,
   onClose,
+  categories,
 }) {
   return (
     <Modal onClose={onClose}>
@@ -43,6 +46,16 @@ export default function BookForm({
             onChange={onAutorChange}
             placeholder="Ej. Gabriel García Márquez"
           />
+        </label>
+        <label>
+          Categoría:
+          <select value={categoria} onChange={onCategoriaChange}>
+            {categories.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat}
+              </option>
+            ))}
+          </select>
         </label>
         <label>
           Estado:

@@ -1,6 +1,6 @@
 import React from "react";
 
-export default function Header({ bookCount, onOpenModal }) {
+export default function Header({ bookCount, onOpenModal, view, onViewChange }) {
   return (
     <header>
       <div className="header-top">
@@ -18,6 +18,20 @@ export default function Header({ bookCount, onOpenModal }) {
             Agregar libro
           </button>
         </div>
+      </div>
+      <div className="view-selector">
+        <button
+          className={`view-btn ${view === "general" ? "active" : ""}`}
+          onClick={() => onViewChange("general")}
+        >
+          📚 Listado General
+        </button>
+        <button
+          className={`view-btn ${view === "categories" ? "active" : ""}`}
+          onClick={() => onViewChange("categories")}
+        >
+          🏷️ Por Categorías
+        </button>
       </div>
     </header>
   );
