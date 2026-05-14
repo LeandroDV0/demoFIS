@@ -3,10 +3,12 @@ import Modal from "./Modal.jsx";
 export default function BookForm({
   titulo,
   autor,
+  categoria,
   estado,
   puntaje,
   onTituloChange,
   onAutorChange,
+  onCategoriaChange,
   onEstadoChange,
   onPuntajeChange,
   onImageChange,
@@ -42,6 +44,15 @@ export default function BookForm({
             value={autor}
             onChange={onAutorChange}
             placeholder="Ej. Gabriel García Márquez"
+          />
+        </label>
+        <label>
+          Categoría:
+          <input
+            type="text"
+            value={categoria}
+            onChange={onCategoriaChange}
+            placeholder="Ej. Ficción, Ciencia Ficción, Novela..."
           />
         </label>
         <label>

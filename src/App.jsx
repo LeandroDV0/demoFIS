@@ -5,6 +5,7 @@ import BookList from "./components/BookList.jsx";
 import BookForm from "./components/BookForm.jsx";
 import BookPreviewModal from "./components/BookPreviewModal.jsx";
 import Pagination from "./components/Pagination.jsx";
+import CategoryView from "./components/CategoryView.jsx";
 
 const BOOKS_KEY = "miColeccionLibros";
 
@@ -12,7 +13,11 @@ function getStoredBooks() {
   const stored = localStorage.getItem(BOOKS_KEY);
   if (!stored) return [];
   try {
-    return JSON.parse(stored);
+    const books = JSON.parse(stored);
+    return books.map((book) => ({
+      ...book,
+      categoria: book.categoria || "Sin categoría",
+    }));
   } catch {
     return [];
   }
@@ -22,6 +27,7 @@ function App() {
   const [libros, setLibros] = useState(getStoredBooks);
   const [titulo, setTitulo] = useState("");
   const [autor, setAutor] = useState("");
+  const [categoria, setCategoria] = useState("");
   const [estado, setEstado] = useState("pendiente");
   const [puntaje, setPuntaje] = useState(3);
   const [imagen, setImagen] = useState(null);
@@ -31,6 +37,8 @@ function App() {
   const [searchTerm, setSearchTerm] = useState("");
   const [previewBook, setPreviewBook] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [currentView, setCurrentView] = useState("general");
+  const [selectedCategory, setSelectedCategory] = useState(null);
 
   const itemsPerPage = 4;
 
@@ -38,13 +46,27 @@ function App() {
     localStorage.setItem(BOOKS_KEY, JSON.stringify(libros));
   }, [libros]);
 
+  const uniqueCategories = useMemo(() => {
+    const cats = libros.map((b) => b.categoria || "Sin categoría");
+    return Array.from(new Set(cats)).sort();
+  }, [libros]);
+
   const readBooks = libros.filter((book) => book.estado === "leido").length;
   const pendingBooks = libros.filter(
     (book) => book.estado === "pendiente",
   ).length;
 
+  const getViewBooks = () => {
+    if (currentView === "category-detail" && selectedCategory) {
+      return libros.filter((b) => (b.categoria || "Sin categoría") === selectedCategory);
+    }
+    return libros;
+  };
+
+  const viewBooks = getViewBooks();
+
   const filteredBooks = useMemo(() => {
-    return libros
+    return viewBooks
       .filter((book) => {
         if (filterStatus === "all") return true;
         return book.estado === filterStatus;
@@ -64,7 +86,7 @@ function App() {
         if (sortBy === "rating") return b.puntaje - a.puntaje;
         return b.id - a.id;
       });
-  }, [libros, filterStatus, searchTerm, sortBy]);
+  }, [viewBooks, filterStatus, searchTerm, sortBy]);
 
   const totalPages = Math.max(
     1,
@@ -77,7 +99,7 @@ function App() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [filterStatus, sortBy, searchTerm]);
+  }, [filterStatus, sortBy, searchTerm, currentView, selectedCategory]);
 
   const handleImageChange = (event) => {
     const file = event.target.files?.[0];
@@ -97,6 +119,7 @@ function App() {
   const resetForm = (formElement) => {
     setTitulo("");
     setAutor("");
+    setCategoria("");
     setEstado("pendiente");
     setPuntaje(3);
     setImagen(null);
@@ -105,11 +128,12 @@ function App() {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    if (!titulo.trim() || !autor.trim()) return;
+    if (!titulo.trim() || !autor.trim() || !categoria.trim()) return;
     const nuevoLibro = {
       id: Date.now(),
       titulo: titulo.trim(),
       autor: autor.trim(),
+      categoria: categoria.trim(),
       estado,
       puntaje,
       imagen,
@@ -120,53 +144,122 @@ function App() {
     setIsModalOpen(false);
   };
 
+  const handleSelectCategory = (categoryName) => {
+    setSelectedCategory(categoryName);
+    setCurrentView("category-detail");
+    setCurrentPage(1);
+  };
+
+  const handleBackToCategories = () => {
+    setCurrentView("categories");
+    setCurrentPage(1);
+  };
+
+  const handleBackToGeneral = () => {
+    setCurrentView("general");
+    setSelectedCategory(null);
+    setCurrentPage(1);
+  };
+
   return (
     <div className="app-container">
       <Header
         bookCount={libros.length}
         onOpenModal={() => setIsModalOpen(true)}
-      />
-
-      <div className="toolbar">
-        <div className="shortcut-cards">
-          <div className="small-card">
-            <strong>{readBooks}</strong>
-            <p>Leídos</p>
-          </div>
-          <div className="small-card">
-            <strong>{pendingBooks}</strong>
-            <p>Pendientes</p>
-          </div>
-        </div>
-      </div>
-
-      <Filters
-        searchTerm={searchTerm}
-        filterStatus={filterStatus}
-        sortBy={sortBy}
-        onSearchChange={(event) => setSearchTerm(event.target.value)}
-        onStatusChange={(event) => setFilterStatus(event.target.value)}
-        onSortChange={(event) => setSortBy(event.target.value)}
-      />
-
-      <BookList books={currentBooks} onPreview={setPreviewBook} />
-
-      <Pagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        onPageChange={(page) =>
-          setCurrentPage(Math.max(1, Math.min(totalPages, page)))
+        currentView={currentView}
+        selectedCategory={selectedCategory}
+        onViewChange={(view) => {
+          if (view === "general") handleBackToGeneral();
+          else if (view === "categories") {
+            setCurrentView("categories");
+            setSelectedCategory(null);
+            setCurrentPage(1);
+          }
+        }}
+        onBackClick={
+          currentView === "category-detail"
+            ? handleBackToCategories
+            : undefined
         }
       />
+
+      {currentView === "general" && (
+        <>
+          <div className="toolbar">
+            <div className="shortcut-cards">
+              <div className="small-card">
+                <strong>{readBooks}</strong>
+                <p>Leídos</p>
+              </div>
+              <div className="small-card">
+                <strong>{pendingBooks}</strong>
+                <p>Pendientes</p>
+              </div>
+            </div>
+          </div>
+
+          <Filters
+            searchTerm={searchTerm}
+            filterStatus={filterStatus}
+            sortBy={sortBy}
+            onSearchChange={(event) => setSearchTerm(event.target.value)}
+            onStatusChange={(event) => setFilterStatus(event.target.value)}
+            onSortChange={(event) => setSortBy(event.target.value)}
+          />
+
+          <BookList books={currentBooks} onPreview={setPreviewBook} />
+
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={(page) =>
+              setCurrentPage(Math.max(1, Math.min(totalPages, page)))
+            }
+          />
+        </>
+      )}
+
+      {currentView === "categories" && (
+        <CategoryView
+          categories={uniqueCategories}
+          books={libros}
+          onSelectCategory={handleSelectCategory}
+        />
+      )}
+
+      {currentView === "category-detail" && (
+        <>
+          <Filters
+            searchTerm={searchTerm}
+            filterStatus={filterStatus}
+            sortBy={sortBy}
+            onSearchChange={(event) => setSearchTerm(event.target.value)}
+            onStatusChange={(event) => setFilterStatus(event.target.value)}
+            onSortChange={(event) => setSortBy(event.target.value)}
+          />
+
+          <BookList books={currentBooks} onPreview={setPreviewBook} />
+
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={(page) =>
+              setCurrentPage(Math.max(1, Math.min(totalPages, page)))
+            }
+          />
+        </>
+      )}
 
       {isModalOpen && (
         <BookForm
           titulo={titulo}
           autor={autor}
+          categoria={categoria}
           estado={estado}
           puntaje={puntaje}
           onTituloChange={(event) => setTitulo(event.target.value)}
           onAutorChange={(event) => setAutor(event.target.value)}
+          onCategoriaChange={(event) => setCategoria(event.target.value)}
           onEstadoChange={(event) => setEstado(event.target.value)}
           onPuntajeChange={(event) => setPuntaje(Number(event.target.value))}
           onImageChange={handleImageChange}

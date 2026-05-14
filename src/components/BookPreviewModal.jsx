@@ -22,6 +22,10 @@ export default function BookPreviewModal({ book, onClose }) {
           <p className="preview-author">{book.autor}</p>
           <div className="preview-details">
             <div className="detail-row">
+              <strong>Categoría:</strong>
+              <span>{book.categoria || "Sin categoría"}</span>
+            </div>
+            <div className="detail-row">
               <strong>Estado:</strong>
               <span className={`status-badge ${book.estado}`}>
                 {book.estado === "leido" ? "Leído" : "Pendiente"}

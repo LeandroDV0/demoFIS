@@ -387,6 +387,121 @@ header {
   padding: 0 10px;
 }
 
+.view-navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.view-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.view-tab,
+.nav-button {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: #f1f5f9;
+  color: #102a43;
+}
+
+.view-tab:hover,
+.nav-button:hover {
+  background: #e2e8f0;
+}
+
+.view-tab.active {
+  background: #4f46e5;
+  color: white;
+}
+
+.back-button {
+  background: #ffffff;
+  border: 1px solid #d9e2ec;
+}
+
+.back-button:hover {
+  background: #f8fafc;
+}
+
+.category-header-info {
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: #f0f9ff;
+  border-left: 4px solid #4f46e5;
+  border-radius: 8px;
+}
+
+.category-header-info p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #102a43;
+}
+
+.category-view {
+  margin-bottom: 24px;
+}
+
+.category-view h2 {
+  margin: 0 0 20px;
+  font-size: 1.5rem;
+}
+
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.category-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  border: 2px solid #d9e2ec;
+  border-radius: 16px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.category-card:hover {
+  border-color: #4f46e5;
+  box-shadow: 0 8px 24px rgba(79, 70, 229, 0.12);
+  transform: translateY(-2px);
+}
+
+.category-card-icon {
+  font-size: 2.5rem;
+}
+
+.category-card h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  text-align: center;
+  color: #102a43;
+}
+
+.category-card .book-count {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #5b6770;
+  font-weight: 500;
+}
+
+
+
 @media (max-width: 840px) {
   .header-top,
   .toolbar,
@@ -417,5 +532,18 @@ header {
     width: 100%;
     height: 300px;
     position: static;
+  }
+
+  .categories-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .view-navigation {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .view-tabs {
+    width: 100%;
   }
 }
